@@ -1,0 +1,29 @@
+name: Windows MSI release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test
+        run: cargo test --locked
+      - name: Build MSI
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          .\scripts\build-msi.ps1 -Version "$env:RELEASE_VERSION"
+      - name: Publish MSI
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/msi/*.msi

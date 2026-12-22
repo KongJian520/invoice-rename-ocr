@@ -1,0 +1,94 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="Invoice Rename OCR"
+    Manufacturer="Invoice Rename OCR"
+    Version="$(var.Version)"
+    UpgradeCode="{34EC7BF9-6D55-447D-AD07-326EB1EF65B3}"
+    Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Invoice Rename OCR is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Feature Id="Main">
+      <ComponentRef Id="Application" />
+      <ComponentRef Id="Pdfium" />
+      <ComponentRef Id="ProgramsDirectory" />
+      <ComponentRef Id="WorkingDirectory" />
+      <ComponentRef Id="InputDirectory" />
+      <ComponentRef Id="OutputDirectory" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Invoice Rename OCR" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="PersonalFolder">
+      <Directory Id="WORKINGFOLDER" Name="InvoiceRenameOCR">
+        <Directory Id="INPUTFOLDER" Name="from" />
+        <Directory Id="OUTPUTFOLDER" Name="dist" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Invoice Rename OCR" />
+    </StandardDirectory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="Application" Guid="{118A9C0B-17FA-4B59-A806-7AEB8539E701}">
+        <File Id="ApplicationExe" Source="$(var.PayloadDir)\invoice-rename-ocr.exe" />
+        <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="Application" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="Pdfium" Guid="{26EED9B6-2A67-4DC4-A75B-C154A5B6E702}">
+        <File Id="PdfiumDll" Source="$(var.PayloadDir)\pdfium.dll" />
+        <File Id="PdfiumLicense" Source="$(var.PayloadDir)\LICENSE" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="Pdfium" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ProgramsFolder">
+      <Component Id="ProgramsDirectory" Guid="*">
+        <CreateFolder />
+        <RemoveFolder Id="RemoveProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="ProgramsDirectory" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="WORKINGFOLDER">
+      <Component Id="WorkingDirectory" Guid="*">
+        <CreateFolder />
+        <RemoveFolder Id="RemoveWorkingDirectory" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="WorkingDirectory" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="INPUTFOLDER">
+      <Component Id="InputDirectory" Guid="*">
+        <CreateFolder />
+        <RemoveFolder Id="RemoveInputDirectory" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="InputDirectory" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="OUTPUTFOLDER">
+      <Component Id="OutputDirectory" Guid="*">
+        <CreateFolder />
+        <RemoveFolder Id="RemoveOutputDirectory" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="OutputDirectory" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="StartMenuShortcut" Guid="*">
+        <Shortcut
+          Id="ApplicationShortcut"
+          Name="Invoice Rename OCR"
+          Target="[INSTALLFOLDER]invoice-rename-ocr.exe"
+          Arguments="--gui"
+          WorkingDirectory="WORKINGFOLDER" />
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Package>
+</Wix>
