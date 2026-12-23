@@ -22,13 +22,15 @@ PP-OCRv6 Small 的检测模型、识别模型和字典已嵌入程序；运行 O
 
 ## Windows 安装与升级
 
-Windows x64 MSI 安装包通过推送 `vMAJOR.MINOR.PATCH` 格式的 Git tag 自动构建并发布。安装向导使用 WiX 标准界面，包含嵌入的中文许可协议、安装位置选择和安装进度；桌面快捷方式和开始菜单快捷方式均会自动创建。安装过程中可以取消，Windows Installer 会按 MSI 流程回滚。安装旧版本会被拦截并显示提示；如需降级，请先卸载当前版本。安装为当前用户范围，默认位置为 `%LOCALAPPDATA%\Programs\Invoice Rename OCR`，可在向导中更改；程序默认从“文档\InvoiceRenameOCR\from”读取 PDF，并将结果写入 `dist`。升级 MSI 会替换程序文件，保留输入和输出目录中的用户文件。
+Windows x64 MSI 安装包在推送与 `Cargo.toml` 版本一致的 `vMAJOR.MINOR.PATCH` Git tag 后，由 GitHub Actions 自动测试、构建并发布 Release。Release 正文会包含 GitHub 自动生成的变更说明，并附上同一份 `CHANGELOG.md` 和 MSI 安装包。安装向导使用 WiX 标准界面，包含嵌入的中文许可协议、安装位置选择和安装进度；桌面快捷方式和开始菜单快捷方式均会自动创建。安装过程中可以取消，Windows Installer 会按 MSI 流程回滚。安装旧版本会被拦截并显示提示；如需降级，请先卸载当前版本。安装为当前用户范围，默认位置为 `%LOCALAPPDATA%\Programs\Invoice Rename OCR`，可在向导中更改；程序默认从“文档\InvoiceRenameOCR\from”读取 PDF，并将结果写入 `dist`。升级 MSI 会替换程序文件，保留输入和输出目录中的用户文件。
 
-安装较新版本时，MSI 会升级并替换旧版程序文件；“文档\InvoiceRenameOCR”中的 `from` 和 `dist` 数据会保留。构建本地安装包需要安装 WiX Toolset 5.0.2（`dotnet tool install --global wix --version 5.0.2`），然后运行：
+安装较新版本时，MSI 会升级并替换旧版程序文件；“文档\InvoiceRenameOCR”中的 `from` 和 `dist` 数据会保留。构建本地安装包需要 .NET 8 SDK 和 WiX Toolset 7.0.1。已有 WiX 时运行 `dotnet tool update --global wix --version 7.0.1`；首次安装运行 `dotnet tool install --global wix --version 7.0.1`。然后运行：
 
 ```powershell
 .\scripts\build-msi.ps1
 ```
+
+构建命令会显式接受 WiX 7 的 OSMF EULA（`-acceptEula wix7`）。仅在你有权代表项目/组织接受该协议后运行；费用适用条件请查看 [WiX OSMF 条款](https://docs.firegiant.com/wix/osmf/)。
 
 ### 启动性能诊断
 

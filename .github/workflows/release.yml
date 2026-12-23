@@ -16,14 +16,41 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Test
         run: cargo test --locked
+      - name: Verify release tag
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          $metadata = cargo metadata --format-version 1 --no-deps | ConvertFrom-Json
+          $expectedTag = "v$($metadata.packages[0].version)"
+          if ($env:RELEASE_VERSION -ne $expectedTag) {
+            throw "Release tag '$env:RELEASE_VERSION' must match Cargo.toml version '$expectedTag'."
+          }
       - name: Build MSI
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ github.ref_name }}
         run: |
-          dotnet tool install --global wix --version 5.0.2
+          dotnet tool install --global wix --version 7.0.1
           .\scripts\build-msi.ps1 -Version "$env:RELEASE_VERSION"
-      - name: Publish MSI
+      - name: Generate release changelog
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const tag = context.ref.replace("refs/tags/", "");
+            const { data } = await github.rest.repos.generateReleaseNotes({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: tag,
+            });
+            require("fs").writeFileSync("CHANGELOG.md", `${data.body.trim()}\n`, "utf8");
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: target/msi/*.msi
+          name: Invoice Rename OCR ${{ github.ref_name }}
+          body_path: CHANGELOG.md
+          files: |
+            target/msi/*.msi
+            CHANGELOG.md
+          overwrite_files: true
+          fail_on_unmatched_files: true

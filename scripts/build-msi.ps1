@@ -5,6 +5,7 @@ param(
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $root
+$wixVersion = "7.0.1"
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
     $metadata = cargo metadata --format-version 1 --no-deps | ConvertFrom-Json
@@ -51,15 +52,20 @@ if ($wixCommand) {
     $wixPath = Join-Path $env:USERPROFILE ".dotnet\tools\wix.exe"
 }
 if (-not (Test-Path $wixPath)) {
-    throw "WiX was not found. Install it with: dotnet tool install --global wix --version 5.0.2"
+    throw "WiX was not found. Install it with: dotnet tool install --global wix --version $wixVersion"
 }
 
-& $wixPath extension add --global WixToolset.UI.wixext/5.0.2
+$installedWixVersion = & $wixPath --version
+if ($LASTEXITCODE -ne 0 -or $installedWixVersion -notmatch [regex]::Escape($wixVersion)) {
+    throw "WiX $wixVersion is required; found '$installedWixVersion'. Update it with: dotnet tool update --global wix --version $wixVersion"
+}
+
+& $wixPath extension add -acceptEula wix7 --global "WixToolset.UI.wixext/$wixVersion"
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to install the WiX standard UI extension."
 }
 
-& $wixPath build -arch x64 -culture zh-CN -ext WixToolset.UI.wixext -d "Version=$Version" -d "PayloadDir=$payloadDir" -o $msiPath (Join-Path $root "installer\Package.wxs")
+& $wixPath build -acceptEula wix7 -arch x64 -culture zh-CN -ext WixToolset.UI.wixext -d "Version=$Version" -d "PayloadDir=$payloadDir" -o $msiPath (Join-Path $root "installer\Package.wxs")
 if ($LASTEXITCODE -ne 0) {
     throw "WiX failed to build the MSI."
 }
