@@ -1,18 +1,28 @@
 [package]
 name = "invoice-rename-ocr"
-version = "0.1.0"
+version = "0.1.9"
 edition = "2024"
 
 [dependencies]
+async-channel = "2"
+blake3 = "1"
 clap = { version = "4", features = ["derive"] }
 gpui-base = { version = "1.1.0", features = ["gpui-pre"] }
 gpui = "=0.3.0"
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "runtime_shaders", "wayland", "x11"] }
 image = "0.25"
 oar-ocr = "0.12"
-pdf-extract = "0.7"
-pdfium-render = "0.8"
+pdf-extract = "0.12"
+pdfium-render = "0.9"
 regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+embed-resource = "3.0"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101", features = ["Win32_System_Console"] }
 
 [patch.crates-io]
 # GPUI 0.3.0's WASM-only dependency pinned an incompatible unicode-properties version.
