@@ -1,12 +1,16 @@
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
     Name="Invoice Rename OCR"
     Manufacturer="Invoice Rename OCR"
     Version="$(var.Version)"
+    Codepage="936"
     UpgradeCode="{34EC7BF9-6D55-447D-AD07-326EB1EF65B3}"
     Scope="perUser">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Invoice Rename OCR is already installed." />
+    <MajorUpgrade DowngradeErrorMessage="当前已安装更高版本，不能使用较旧安装包降级。请继续使用现有版本，或先卸载后再安装旧版。" />
     <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="ApplicationIcon" SourceFile="$(var.PayloadDir)\invoice-rename-ocr.ico" />
+    <WixVariable Id="WixUILicenseRtf" Value="installer\License.rtf" />
 
     <Feature Id="Main">
       <ComponentRef Id="Application" />
@@ -16,7 +20,12 @@
       <ComponentRef Id="InputDirectory" />
       <ComponentRef Id="OutputDirectory" />
       <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
     </Feature>
+
+    <UI>
+      <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    </UI>
 
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsFolder" Name="Programs">
@@ -33,6 +42,19 @@
 
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="ApplicationProgramsFolder" Name="Invoice Rename OCR" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="{A065A11B-7E48-48F9-9D5B-7C1AB30D0E17}">
+        <Shortcut
+          Id="DesktopShortcutLink"
+          Name="Invoice Rename OCR"
+          Target="[INSTALLFOLDER]invoice-rename-ocr.exe"
+          Icon="ApplicationIcon"
+          IconIndex="0"
+          Arguments="--gui"
+          WorkingDirectory="WORKINGFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\InvoiceRenameOCR" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
     </StandardDirectory>
 
     <DirectoryRef Id="INSTALLFOLDER">
@@ -84,6 +106,8 @@
           Id="ApplicationShortcut"
           Name="Invoice Rename OCR"
           Target="[INSTALLFOLDER]invoice-rename-ocr.exe"
+          Icon="ApplicationIcon"
+          IconIndex="0"
           Arguments="--gui"
           WorkingDirectory="WORKINGFOLDER" />
         <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />

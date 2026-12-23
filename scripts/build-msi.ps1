@@ -29,6 +29,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Release build failed."
 }
 Copy-Item -LiteralPath $exePath -Destination $payloadDir -Force
+Copy-Item -LiteralPath (Join-Path $root "assets\invoice-rename-ocr.ico") -Destination $payloadDir -Force
 
 curl.exe -L --fail --retry 3 $pdfiumUrl -o $archivePath
 if ($LASTEXITCODE -ne 0) {
@@ -53,7 +54,12 @@ if (-not (Test-Path $wixPath)) {
     throw "WiX was not found. Install it with: dotnet tool install --global wix --version 5.0.2"
 }
 
-& $wixPath build -arch x64 -d "Version=$Version" -d "PayloadDir=$payloadDir" -o $msiPath (Join-Path $root "installer\Package.wxs")
+& $wixPath extension add --global WixToolset.UI.wixext/5.0.2
+if ($LASTEXITCODE -ne 0) {
+    throw "Failed to install the WiX standard UI extension."
+}
+
+& $wixPath build -arch x64 -culture zh-CN -ext WixToolset.UI.wixext -d "Version=$Version" -d "PayloadDir=$payloadDir" -o $msiPath (Join-Path $root "installer\Package.wxs")
 if ($LASTEXITCODE -ne 0) {
     throw "WiX failed to build the MSI."
 }
