@@ -12,7 +12,7 @@ jobs:
   windows-msi:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - name: Test
         run: cargo test --locked
@@ -45,7 +45,7 @@ jobs:
             });
             require("fs").writeFileSync("CHANGELOG.md", `${data.body.trim()}\n`, "utf8");
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: Invoice Rename OCR ${{ github.ref_name }}
           body_path: CHANGELOG.md
